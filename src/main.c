@@ -22,7 +22,7 @@
 #define SUPERLOOP_DELAY 10
 
 #define DISPLAY_INACTIVE_TIMEOUT 1 * 60 * 1000 * 1000
-#define DISPLAY_SLEEP_TIMEOUT 2 * 60 * 1000 * 1000
+#define DISPLAY_SLEEP_TIMEOUT 5 * 60 * 1000 * 1000
 
 // static const char *TAG = "MAIN";
 

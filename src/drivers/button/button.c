@@ -5,8 +5,6 @@
 #include "esp_timer.h"
 #include <esp_log.h>
 
-#define BUTTON_DEBOUNCE_US 20000
-
 // static const char *TAG = "BTN";
 
 uint64_t last_button_interaction = 0;
@@ -46,7 +44,9 @@ static void button_is_pressed(button *btn) {
                 if (is_display_inactive || is_display_sleep) {
                     display_wakeup();
                 } else {
-                    btn->is_btn_pressed = 1;
+                    if (now - last_button_interaction >= BUTTON_INTERACTION_TIMEOUT_US) {
+                        btn->is_btn_pressed = 1;
+                    }
                 }
 
                 last_button_interaction = now;

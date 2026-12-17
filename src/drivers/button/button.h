@@ -2,6 +2,8 @@
 
 #include "driver/gpio.h"
 
+#define BUTTON_DEBOUNCE_US 20000
+#define BUTTON_INTERACTION_TIMEOUT_US 100000
 #define DEFAULT_BUTTON (button){.gpio = -1, .btn_state = 1, .last_btn_state = 1, .s_last_btn_pressed = 0, .is_btn_pressed = 0}
 
 extern uint64_t last_button_interaction;

@@ -1,7 +1,9 @@
 #include "screen_manager.h"
 #include "config/config.h"
+#include "drivers/display/display.h"
 #include "esp_sleep.h"
 #include "esp_system.h"
+#include "esp_timer.h"
 #include "heart_screen.h"
 #include "startup_screen.h"
 #include "time_screen.h"
@@ -63,14 +65,31 @@ void screen_light_sleep(uint64_t sleep_time) {
     esp_light_sleep_start();
 
     uint32_t wakeup_causes = esp_sleep_get_wakeup_causes();
+    uint32_t now = esp_timer_get_time();
 
     if (wakeup_causes & (1UL << ESP_SLEEP_WAKEUP_GPIO)) {
         if (gpio_get_level(PIN_BUTTON_UP) == 0) {
-            go_screen_up();
+            if (is_display_inactive || is_display_sleep) {
+                display_wakeup();
+            } else {
+                if (now - last_button_interaction >= BUTTON_DEBOUNCE_US) {
+                    go_screen_up();
+                }
+            }
+
+            last_button_interaction = now;
         }
 
         if (gpio_get_level(PIN_BUTTON_DOWN) == 0) {
-            go_screen_down();
+            if (is_display_inactive || is_display_sleep) {
+                display_wakeup();
+            } else {
+                if (now - last_button_interaction >= BUTTON_INTERACTION_TIMEOUT_US) {
+                    go_screen_down();
+                }
+            }
+
+            last_button_interaction = now;
         }
     }
 }

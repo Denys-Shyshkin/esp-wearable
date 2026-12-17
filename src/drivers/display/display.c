@@ -82,7 +82,7 @@ void display_init() {
         .timer_num = LEDC_TIMER_0,
         .duty_resolution = BKL_PWM_RESOLUTION,
         .freq_hz = BKL_PWM_FREQ_HZ,
-        .clk_cfg = LEDC_AUTO_CLK,
+        .clk_cfg = LEDC_USE_RC_FAST_CLK,
     };
     ESP_ERROR_CHECK(ledc_timer_config(&timer_config));
 
@@ -94,6 +94,7 @@ void display_init() {
         .timer_sel = LEDC_TIMER_0,
         .duty = BKL_PWM_MAX_DUTY,
         .hpoint = 0,
+        .sleep_mode = LEDC_SLEEP_MODE_KEEP_ALIVE,
     };
     ESP_ERROR_CHECK(ledc_channel_config(&channel_config));
 
@@ -196,4 +197,5 @@ void display_wakeup() {
     display_brightness_percentage(100);
 
     is_display_inactive = false;
+    is_display_sleep = false;
 }
