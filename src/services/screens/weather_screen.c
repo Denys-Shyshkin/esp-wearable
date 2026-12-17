@@ -24,7 +24,7 @@ static void draw_weather_icon(enum Screen_Event event) {
 }
 
 static void draw_temperature(enum Screen_Event event) {
-    static uint8_t displayed_temp;
+    static int displayed_temp;
 
     if (displayed_temp != weather.temperature || event == ENTER) {
         gfx_fill_rect(80, 60, 80, 50, COLOR_BACKGROUND); // clear temp
@@ -50,7 +50,7 @@ static void draw_wind(enum Screen_Event event) {
 }
 
 static void draw_pressure(enum Screen_Event event) {
-    static uint16_t displayed_pressure;
+    static int displayed_pressure;
 
     if (displayed_pressure != weather.pressure || event == ENTER) {
         gfx_fill_rect(80, 180, 80, 20, COLOR_BACKGROUND); // clear pressure
@@ -63,7 +63,7 @@ static void draw_pressure(enum Screen_Event event) {
 }
 
 static void draw_humidity(enum Screen_Event event) {
-    static uint8_t displayed_humidity;
+    static int displayed_humidity;
 
     if (displayed_humidity != weather.humidity || event == ENTER) {
         gfx_fill_rect(80, 220, 80, 20, COLOR_BACKGROUND); // clear humidity

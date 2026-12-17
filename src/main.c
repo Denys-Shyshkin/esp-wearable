@@ -101,8 +101,6 @@ void app_main() {
         screen_change(&btn_up, &btn_down, func_status);
         screen_manager(&imu, &hr, func_status);
 
-        // esp_deep_sleep_start();
-
 #ifdef DISPLAY_INACTIVE_MODE_ON
         display_auto_inactive(DISPLAY_INACTIVE_TIMEOUT);
 #endif
