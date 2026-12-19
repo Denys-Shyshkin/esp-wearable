@@ -53,20 +53,25 @@ bool http_get(const char *url) {
     };
 
     esp_http_client_handle_t client = esp_http_client_init(&config);
+    if (client == NULL) {
+        return 0;
+    }
+    
     esp_err_t err = esp_http_client_perform(client);
 
     if (err == ESP_OK) {
         int status_code = esp_http_client_get_status_code(client);
         int content_length = esp_http_client_get_content_length(client);
-
+        
         ESP_LOGI(TAG, "Status = %d", status_code);
         ESP_LOGI(TAG, "Content length = %d", content_length);
         ESP_LOGI(TAG, "Received = %d bytes", response_len);
+
+        esp_http_client_cleanup(client);
         return 1;
     } else {
         ESP_LOGE(TAG, "HTTP GET request failed: %s", esp_err_to_name(err));
+        esp_http_client_cleanup(client);
         return 0;
     }
-
-    esp_http_client_cleanup(client);
 }
