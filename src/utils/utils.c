@@ -1,30 +1,22 @@
-#include <stdint.h>
 #include "utils.h"
 
-#define MAX_WINDOW_SIZE 100
-
-uint32_t utils_moving_average(int *raw, uint8_t window_size) {
-    static uint32_t sample_buffer[MAX_WINDOW_SIZE] = {0};
-    static uint8_t buffer_index = 0;
-    static uint8_t samples_filled = 0;
-    static uint32_t running_sum = 0;
-
-    if (window_size > MAX_WINDOW_SIZE || window_size == 0) {
-        return *raw; 
+uint32_t utils_moving_average(moving_average *ma, int raw) {
+    if (ma->window_size > MAX_WINDOW_SIZE || ma->window_size == 0) {
+        return raw; 
     }
 
-    running_sum -= sample_buffer[buffer_index];
-    sample_buffer[buffer_index] = *raw;
-    running_sum += *raw;
+    ma->running_sum -= ma->sample_buffer[ma->buffer_index];
+    ma->sample_buffer[ma->buffer_index] = raw;
+    ma->running_sum += raw;
 
-    buffer_index++;
-    if (buffer_index >= window_size) {
-        buffer_index = 0;
+    ma->buffer_index++;
+    if (ma->buffer_index >= ma->window_size) {
+        ma->buffer_index = 0;
     }
 
-    if (samples_filled < window_size) {
-        samples_filled++;
+    if (ma->samples_filled < ma->window_size) {
+        ma->samples_filled++;
     }
 
-    return running_sum / samples_filled;
+    return ma->running_sum / ma->samples_filled;
 }

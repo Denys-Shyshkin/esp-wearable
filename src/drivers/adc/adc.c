@@ -28,6 +28,14 @@ void adc_read_raw(adc_channel_t chan, int *raw) {
 
 void adc_read_filtered(adc_channel_t chan, int *filtered) {
     int raw;
+    static moving_average adc_ma = {
+        .sample_buffer = {0},
+        .window_size = SMA_WINDOW_SIZE,
+        .buffer_index = 0,
+        .samples_filled = 0,
+        .running_sum = 0,
+    };
+
     adc_read_raw(chan, &raw);
-    *filtered = utils_moving_average(&raw, SMA_WINDOW_SIZE);
+    *filtered = utils_moving_average(&adc_ma, raw);
 }

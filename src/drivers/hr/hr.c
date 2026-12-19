@@ -225,6 +225,13 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
     static bool buffer_full = false;
     static uint32_t interval_buffer[INTERVAL_WINDOW_SIZE] = {0};
     static uint8_t buffer_index = 0;
+    static moving_average hr_ma = {
+        .sample_buffer = {0},
+        .window_size = SMA_WINDOW_SIZE,
+        .buffer_index = 0,
+        .samples_filled = 0,
+        .running_sum = 0,
+    };
 
     int64_t now = esp_timer_get_time();
     bool is_available;
@@ -242,7 +249,7 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
             if (touch_detected_time == 0) {
                 touch_detected_time = now;
             }
-            uint32_t smooth = utils_moving_average(&raw, SMA_WINDOW_SIZE);
+            uint32_t smooth = utils_moving_average(&hr_ma, raw);
             int64_t filtered = hr_filter_data(&smooth);
 
             if (now - touch_detected_time >= SIGNAL_CALMING_DELAY_US) {
