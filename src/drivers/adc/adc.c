@@ -31,6 +31,7 @@ void adc_init(adc_channel_t chan) {
 
 void adc_read_cali_voltage(adc_channel_t chan, int *voltage_mv) {
     int raw;
+    static int last_read_voltage = 0;
     static moving_average adc_ma = {
         .sample_buffer = {0},
         .window_size = SMA_WINDOW_SIZE,
@@ -39,11 +40,21 @@ void adc_read_cali_voltage(adc_channel_t chan, int *voltage_mv) {
         .running_sum = 0,
     };
 
-    adc_oneshot_read(adc_handle, chan, &raw);
+    esp_err_t read_err = adc_oneshot_read(adc_handle, chan, &raw);
+    if (read_err != ESP_OK) {
+        *voltage_mv = last_read_voltage;
+        return;
+    }
+
     int averaging = utils_moving_average(&adc_ma, raw);
 
     int voltage = 0;
-    adc_cali_raw_to_voltage(adc_cali_handle, averaging, &voltage);
+    esp_err_t cali_err = adc_cali_raw_to_voltage(adc_cali_handle, averaging, &voltage);
+    if (cali_err != ESP_OK) {
+        *voltage_mv = last_read_voltage;
+        return;
+    }
 
     *voltage_mv = voltage;
+    last_read_voltage = voltage;
 }

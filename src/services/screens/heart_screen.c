@@ -4,7 +4,7 @@
 #include "services/graphics/graphics.h"
 #include "services/graphics/icons.h"
 
-#define HEART_DRAW_DELAY_US 400 * 1000
+#define HEART_DRAW_DELAY_US (400 * 1000)
 #define HEART_ANIM_FRAMES_QTY 2
 
 static animation_frame beating_heart[HEART_ANIM_FRAMES_QTY] = {

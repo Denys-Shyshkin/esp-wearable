@@ -33,8 +33,8 @@
 #define BEAT_THRESHOLD_UPPER 50
 #define BEAT_THRESHOLD_LOWER -50
 #define DETECTION_THRESHOLD 9500
-#define BMP_AVERAGE_TIME_US 5 * 1000 * 1000
-#define SIGNAL_CALMING_DELAY_US 1 * 1000 * 1000
+#define BPM_AVERAGE_TIME_US (5 * 1000 * 1000)
+#define SIGNAL_CALMING_DELAY_US (1 * 1000 * 1000)
 #define SMA_WINDOW_SIZE 8
 #define INTERVAL_WINDOW_SIZE 20
 
@@ -45,7 +45,11 @@
 
 #define OUTLIER_TOLERANCE 0.3f // ±30%
 
+#define MOVING_AVERAGE_INIT {.sample_buffer = {0}, .window_size = SMA_WINDOW_SIZE, .buffer_index = 0, .samples_filled = 0, .running_sum = 0}
+
 static const char *TAG = "HR";
+
+static bool is_first_read = true;
 
 static uint32_t hr_combine_fifo_data(uint8_t byte0, uint8_t byte1, uint8_t byte2) {
     return ((uint32_t)(byte0 & 0x03) << 16) | ((uint32_t)byte1 << 8) | (uint32_t)byte2;
@@ -204,7 +208,6 @@ esp_err_t hr_read_raw(hr_sensor *hr, bool *is_available, int *raw) {
 
 static int64_t hr_filter_data(uint32_t *raw) {
     static float dc_estimate;
-    static bool is_first_read = true;
 
     float sample = (float)*raw;
 
@@ -262,13 +265,7 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
     static bool buffer_full = false;
     static uint32_t interval_buffer[INTERVAL_WINDOW_SIZE] = {0};
     static uint8_t buffer_index = 0;
-    static moving_average hr_ma = {
-        .sample_buffer = {0},
-        .window_size = SMA_WINDOW_SIZE,
-        .buffer_index = 0,
-        .samples_filled = 0,
-        .running_sum = 0,
-    };
+    static moving_average hr_ma = MOVING_AVERAGE_INIT;
     static int64_t sample_time = 0;
 
     for (int sample_idx = 0; sample_idx < HR_FIFO_DEPTH; sample_idx++) {
@@ -319,7 +316,7 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
                     rising_state = true;
                 }
 
-                if (now - last_bpm_record >= BMP_AVERAGE_TIME_US) {
+                if (now - last_bpm_record >= BPM_AVERAGE_TIME_US) {
                     uint8_t intervals_qty = buffer_full ? INTERVAL_WINDOW_SIZE : (buffer_index > 1 ? buffer_index - 1 : 0);
 
                     if (intervals_qty > 0) {
@@ -339,6 +336,10 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
             buffer_index = 0;
             last_beat_time = 0;
             buffer_full = false;
+
+            is_first_read = true;
+            hr_ma = (moving_average)MOVING_AVERAGE_INIT;
+            rising_state = false;
 
             for (int i = 0; i < INTERVAL_WINDOW_SIZE; i++) {
                 interval_buffer[i] = 0;

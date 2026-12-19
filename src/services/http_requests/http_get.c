@@ -60,14 +60,14 @@ bool http_get(const char *url) {
 
     if (err == ESP_OK) {
         int status_code = esp_http_client_get_status_code(client);
-        int content_length = esp_http_client_get_content_length(client);
+        int64_t content_length = esp_http_client_get_content_length(client);
 
         ESP_LOGI(TAG, "Status = %d", status_code);
-        ESP_LOGI(TAG, "Content length = %d", content_length);
+        ESP_LOGI(TAG, "Content length = %lld", content_length);
         ESP_LOGI(TAG, "Received = %d bytes", response_len);
 
         esp_http_client_cleanup(client);
-        return 1;
+        return status_code == 200;
     } else {
         ESP_LOGE(TAG, "HTTP GET request failed: %s", esp_err_to_name(err));
         esp_http_client_cleanup(client);

@@ -10,7 +10,7 @@
 
 // static const char *TAG = "TIME SCREEN";
 
-#define BAT_PERCENTAGE_UPDATE_INTERVAL_US 1 * 60 * 1000 * 1000
+#define BAT_PERCENTAGE_UPDATE_INTERVAL_US (1 * 60 * 1000 * 1000)
 
 static void draw_bat_percentage(enum Screen_Event event) {
     static uint8_t displayed_percentage;
@@ -109,8 +109,11 @@ static uint8_t get_steps_count_position(uint32_t steps) {
 static void draw_steps_count(enum Screen_Event event, imu_sensor *imu) {
     static uint32_t displayed_steps = 0;
 
-    uint32_t steps_count;
-    imu_read_steps(imu, &steps_count);
+    uint32_t steps_count = displayed_steps;
+    esp_err_t err = imu_read_steps(imu, &steps_count);
+    if (err != ESP_OK) {
+        return;
+    }
 
     if (displayed_steps != steps_count || event == ENTER) {
         gfx_fill_rect(70, 225, 100, 30, COLOR_BACKGROUND); // clear steps

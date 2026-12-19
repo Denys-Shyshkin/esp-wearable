@@ -5,11 +5,12 @@
 #include "services/graphics/graphics.h"
 #include "services/graphics/icons.h"
 #include "services/parser/weather.h"
+#include <string.h>
 
 static void draw_weather_icon(enum Screen_Event event) {
-    static char *displayed_icon;
+    static char displayed_icon[8] = "";
 
-    if (displayed_icon != weather.icon || event == ENTER) {
+    if (strcmp(displayed_icon, weather.icon) != 0 || event == ENTER) {
         gfx_fill_rect(10, 45, 60, 60, COLOR_BACKGROUND); // clear icon
         const uint32_t *icon = get_weather_icon(weather.icon);
 
@@ -17,7 +18,7 @@ static void draw_weather_icon(enum Screen_Event event) {
             gfx_draw_icon(10, 45, icon, COLOR_PRIMARY, 2);
         }
 
-        displayed_icon = weather.icon;
+        strcpy(displayed_icon, weather.icon);
     }
 }
 

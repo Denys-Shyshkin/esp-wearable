@@ -17,14 +17,14 @@ const uint8_t MAX_SCREENS_QTY = TOTAL_COUNT - 1;
 
 void go_screen_up() {
     if (screen_number >= MAX_SCREENS_QTY) {
-        screen_number = 1;
+        screen_number = TIME;
     } else {
         screen_number++;
     }
 }
 
 void go_screen_down() {
-    if (screen_number <= 1) {
+    if (screen_number <= TIME) {
         screen_number = MAX_SCREENS_QTY;
     } else {
         screen_number--;
