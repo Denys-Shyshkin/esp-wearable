@@ -43,6 +43,8 @@
 #define MIN_BEAT_INTERVAL_US 300000  // 200 BPM
 #define MAX_BEAT_INTERVAL_US 2000000 // 30 BPM
 
+#define OUTLIER_TOLERANCE 0.3f // ±30%
+
 static const char *TAG = "HR";
 
 static uint32_t hr_combine_fifo_data(uint8_t byte0, uint8_t byte1, uint8_t byte2) {
@@ -220,6 +222,38 @@ static uint32_t hr_interval_to_bpm(int64_t *interval_time) {
     return 60 * 1000 * 1000 / *interval_time;
 }
 
+static uint32_t hr_drop_outlier_interval(const uint32_t *intervals, uint8_t qty) {
+    uint32_t sorted[INTERVAL_WINDOW_SIZE];
+    for (uint8_t i = 0; i < qty; i++) {
+        sorted[i] = intervals[i];
+    }
+
+    for (uint8_t i = 1; i < qty; i++) {
+        uint32_t key = sorted[i];
+        int8_t j = i - 1;
+        while (j >= 0 && sorted[j] > key) {
+            sorted[j + 1] = sorted[j];
+            j--;
+        }
+        sorted[j + 1] = key;
+    }
+
+    uint32_t median = sorted[qty / 2];
+    uint32_t tolerance = median * OUTLIER_TOLERANCE;
+
+    // Average only intervals close to the median
+    uint64_t sum = 0;
+    uint8_t kept = 0;
+    for (uint8_t i = 0; i < qty; i++) {
+        if (sorted[i] >= median - tolerance && sorted[i] <= median + tolerance) {
+            sum += sorted[i];
+            kept++;
+        }
+    }
+
+    return sum / kept;
+}
+
 esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
     static int64_t touch_detected_time = 0;
     static bool rising_state = false;
@@ -289,13 +323,7 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
                     uint8_t intervals_qty = buffer_full ? INTERVAL_WINDOW_SIZE : (buffer_index > 1 ? buffer_index - 1 : 0);
 
                     if (intervals_qty > 0) {
-                        int64_t interval_sums = 0;
-
-                        for (int i = 0; i < intervals_qty; i++) {
-                            interval_sums += interval_buffer[i];
-                        }
-
-                        int64_t avg_interval_time = interval_sums / intervals_qty;
+                        int64_t avg_interval_time = hr_drop_outlier_interval(interval_buffer, intervals_qty);
                         *bpm = hr_interval_to_bpm(&avg_interval_time);
 
                         ESP_LOGI(TAG, "BPM: %ld | intervals: %d", *bpm, intervals_qty);
