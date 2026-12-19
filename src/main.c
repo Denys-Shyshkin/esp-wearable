@@ -50,7 +50,7 @@ static void main_functionality_setup() {
 
     const char *wifi_connection = "Wi-Fi...........";
     gfx_draw_text(40, 80, wifi_connection, COLOR_PRIMARY, 1);
-    func_status[WIFI] = wifi_init_sta();
+    func_status[WIFI] = wifi_on();
     gfx_draw_text(170, 80, init_statuses[func_status[WIFI]].text, init_statuses[func_status[WIFI]].color, 1);
 
     const char *time_synced = "Time synced.....";
@@ -87,6 +87,7 @@ void app_main() {
     i2c_bus_init(&i2c_bus_0);
     adc_init();
     buttons_init(&btn_up, &btn_down);
+    wifi_init_sta();
 
     main_functionality_setup();
 

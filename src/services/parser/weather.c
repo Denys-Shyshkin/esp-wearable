@@ -1,5 +1,6 @@
 #include "weather.h"
 #include "cJSON.h"
+#include "drivers/wifi/wifi.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "services/http_requests/http_get.h"
@@ -95,7 +96,13 @@ bool weather_update() {
     if (now - last_weather_update >= WEATHER_UPDATE_DELAY_US || last_weather_update == 0) {
         last_weather_update = now;
 
+        if (!wifi_on()) {
+            return 0;
+        }
+
         uint8_t is_request_succeed = http_get(weather_url);
+        wifi_off();
+
         if (is_request_succeed) {
             return parse_weather();
         } else {

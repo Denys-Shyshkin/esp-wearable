@@ -10,6 +10,7 @@
 #define WIFI_CONNECTED_BIT BIT0
 #define WIFI_FAIL_BIT BIT1
 
+#define WIFI_CONNECT_TIMEOUT_MS 10000
 #define MAX_RETRY 10
 
 static const char *TAG = "WIFI";
@@ -46,7 +47,7 @@ static void nvs_init() {
     ESP_ERROR_CHECK(ret);
 }
 
-bool wifi_init_sta(void) {
+void wifi_init_sta(void) {
     nvs_init();
 
     s_wifi_event_group = xEventGroupCreate();
@@ -74,20 +75,33 @@ bool wifi_init_sta(void) {
     };
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
-    ESP_ERROR_CHECK(esp_wifi_start());
+}
 
-    ESP_LOGI(TAG, "wifi_init_sta finished.");
-
-    EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT, pdFALSE, pdFALSE, portMAX_DELAY);
-
-    if (bits & WIFI_CONNECTED_BIT) {
-        ESP_LOGI(TAG, "connected to ap SSID:%s password:%s", WIFI_SSID, WIFI_PASS);
+bool wifi_on(void) {
+    wifi_ap_record_t ap_info;
+    if (esp_wifi_sta_get_ap_info(&ap_info) == ESP_OK) {
         return true;
-    } else if (bits & WIFI_FAIL_BIT) {
-        ESP_LOGI(TAG, "Failed to connect to SSID:%s, password:%s", WIFI_SSID, WIFI_PASS);
-        return false;
-    } else {
-        ESP_LOGE(TAG, "UNEXPECTED EVENT");
+    }
+
+    s_retry_num = 0;
+    xEventGroupClearBits(s_wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT);
+
+    if (esp_wifi_start() != ESP_OK) {
         return false;
     }
+
+    EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT, pdFALSE, pdFALSE, pdMS_TO_TICKS(WIFI_CONNECT_TIMEOUT_MS));
+
+    if (bits & WIFI_CONNECTED_BIT) {
+        ESP_LOGI(TAG, "Connected to SSID: %s", WIFI_SSID);
+        return true;
+    }
+
+    ESP_LOGW(TAG, "Failed to connect to SSID: %s", WIFI_SSID);
+    esp_wifi_stop();
+    return false;
+}
+
+void wifi_off(void) {
+    esp_wifi_stop();
 }
