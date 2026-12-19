@@ -85,7 +85,7 @@ static void sleep_functionality_setup() {
 void app_main() {
     display_init();
     i2c_bus_init(&i2c_bus_0);
-    adc_init();
+    adc_init(PIN_BAT);
     buttons_init(&btn_up, &btn_down);
     wifi_init_sta();
 

@@ -44,7 +44,6 @@ bool sync_time(void) {
     strftime(strftime_buf, sizeof(strftime_buf), "%c", &timeinfo);
     ESP_LOGI(TAG, "Current time: %s", strftime_buf);
 
-    esp_netif_sntp_deinit();
     return true;
 }
 
