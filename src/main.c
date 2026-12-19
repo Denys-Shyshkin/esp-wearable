@@ -55,7 +55,7 @@ static void main_functionality_setup() {
 
     const char *time_synced = "Time synced.....";
     gfx_draw_text(40, 100, time_synced, COLOR_PRIMARY, 1);
-    func_status[TIME_SYNC] = sync_time();
+    func_status[TIME_SYNC] = time_sync();
     gfx_draw_text(170, 100, init_statuses[func_status[TIME_SYNC]].text, init_statuses[func_status[TIME_SYNC]].color, 1);
 
     const char *weather_updated = "Weather update..";
@@ -97,6 +97,7 @@ void app_main() {
 
     while (1) {
         weather_update();
+        time_sync_update();
 
         buttons_reading(&btn_up, &btn_down);
         screen_change(&btn_up, &btn_down, func_status);

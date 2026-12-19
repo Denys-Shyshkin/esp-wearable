@@ -2,5 +2,6 @@
 
 #include <time.h>
 
-bool sync_time(void);
-void get_time(struct tm *timeinfo);
+bool time_sync(void);
+void time_sync_update(void);
+void time_get(struct tm *timeinfo);

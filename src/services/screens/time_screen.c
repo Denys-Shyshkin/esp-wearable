@@ -124,7 +124,7 @@ static void draw_steps_count(enum Screen_Event event, imu_sensor *imu) {
 
 void time_screen(enum Screen_Event event, imu_sensor *imu, bool func_status[]) {
     struct tm timeinfo;
-    get_time(&timeinfo);
+    time_get(&timeinfo);
 
     if (event == ENTER) {
         display_clear();

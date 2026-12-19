@@ -7,7 +7,7 @@
 #include "services/time/time.h"
 #include <time.h>
 
-#define WEATHER_UPDATE_DELAY_US 30 * 60 * 1000 * 1000 // 30 mins
+#define WEATHER_UPDATE_DELAY_US (30 * 60 * 1000 * 1000) // 30 mins
 
 static const char *TAG = "WEATHER PARSER";
 
@@ -77,7 +77,7 @@ bool parse_weather() {
     }
 
     struct tm timeinfo;
-    get_time(&timeinfo);
+    time_get(&timeinfo);
 
     char time_buff[6];
     strftime(time_buff, sizeof(time_buff), "%H:%M", &timeinfo);

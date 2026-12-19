@@ -1,18 +1,21 @@
+#include "drivers/display/display.h"
 #include "drivers/wifi/wifi.h"
 #include "esp_log.h"
 #include "esp_netif_sntp.h"
 #include "esp_sntp.h"
+#include "esp_timer.h"
 #include <stdlib.h>
 #include <sys/time.h>
 #include <time.h>
 
 #define MAX_RETRY_COUNT 5
+#define TIME_SYNC_INTERVAL_US (6LL * 60 * 60 * 1000 * 1000) // 6 hours
 
 static const char *TAG = "TIME";
 
-uint8_t retry_count = 0;
+bool time_sync(void) {
+    uint8_t retry_count = 0;
 
-bool sync_time(void) {
     if (!wifi_on()) {
         return false;
     }
@@ -47,7 +50,17 @@ bool sync_time(void) {
     return true;
 }
 
-void get_time(struct tm *timeinfo) {
+void time_sync_update(void) {
+    int64_t now = esp_timer_get_time();
+    static int64_t last_sync = 0;
+
+    if (now - last_sync >= TIME_SYNC_INTERVAL_US && is_display_sleep) {
+        last_sync = now;
+        time_sync();
+    }
+}
+
+void time_get(struct tm *timeinfo) {
     time_t now;
     time(&now);
     localtime_r(&now, timeinfo);
