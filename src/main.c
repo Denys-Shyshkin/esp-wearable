@@ -8,15 +8,15 @@
 #include "drivers/i2c/i2c.h"
 #include "drivers/imu/imu.h"
 #include "drivers/wifi/wifi.h"
+#include "esp_log.h"
 #include "esp_sleep.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "services/graphics/graphics.h"
 #include "services/parser/weather.h"
 #include "services/screens/screen_manager.h"
 #include "services/screens/startup_screen.h"
 #include "services/time/time.h"
-#include <esp_log.h>
-#include <freertos/FreeRTOS.h>
-#include <freertos/task.h>
 
 #define INIT_STATUSES_QTY 2
 #define SUPERLOOP_DELAY 10
@@ -86,12 +86,12 @@ void app_main() {
     display_init();
     i2c_bus_init(&i2c_bus_0);
     adc_init();
+    buttons_init(&btn_up, &btn_down);
 
     main_functionality_setup();
 
     sleep_functionality_setup();
 
-    buttons_init(&btn_up, &btn_down);
     battery_charge_pin_init();
 
     while (1) {
@@ -107,6 +107,12 @@ void app_main() {
 
 #ifdef DISPLAY_SLEEP_MODE_ON
         display_auto_sleep(DISPLAY_SLEEP_TIMEOUT);
+#endif
+
+#ifdef MCU_LIGHT_SLEEP_MODE_ON
+        if (buttons_idle(&btn_up, &btn_down)) {
+            screen_light_sleep();
+        }
 #endif
 
         vTaskDelay(pdMS_TO_TICKS(SUPERLOOP_DELAY));

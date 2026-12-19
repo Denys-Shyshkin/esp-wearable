@@ -7,8 +7,8 @@
 #include "esp_lcd_panel_ops.h"
 #include "esp_lcd_panel_st7789.h"
 #include "esp_lcd_panel_vendor.h"
+#include "esp_log.h"
 #include "esp_timer.h"
-#include <esp_log.h>
 #include <math.h>
 
 #define LCD_H_RES 240

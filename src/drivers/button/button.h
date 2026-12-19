@@ -18,3 +18,4 @@ typedef struct {
 
 void buttons_init(button *btn_up, button *btn_down);
 void buttons_reading(button *btn_up, button *btn_down);
+bool buttons_idle(button *btn_up, button *btn_down);

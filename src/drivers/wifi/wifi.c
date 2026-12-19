@@ -6,7 +6,6 @@
 #include "freertos/event_groups.h"
 #include "nvs_flash.h"
 #include "secrets.h"
-#include <esp_log.h>
 
 #define WIFI_CONNECTED_BIT BIT0
 #define WIFI_FAIL_BIT BIT1

@@ -1,5 +1,4 @@
 #include "font_8x8.h"
-#include <stdint.h>
 
 // Basic characters
 const uint8_t font_8x8[FONT_8X8_CHAR_QTY][FONT_8X8_ROWS_QTY] = {

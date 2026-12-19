@@ -1,6 +1,5 @@
 #pragma once
 
-
 typedef struct {
     int temperature;
     float wind_speed;

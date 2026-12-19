@@ -3,14 +3,12 @@
 #include "drivers/display/display.h"
 #include "esp_sleep.h"
 #include "esp_system.h"
-#include "esp_timer.h"
 #include "heart_screen.h"
 #include "startup_screen.h"
 #include "time_screen.h"
 #include "weather_screen.h"
-#include <esp_log.h>
-#include <freertos/FreeRTOS.h>
-#include <freertos/task.h>
+
+#define SCREEN_SLEEP_TIMEOUT_US (1 * 1000 * 1000)
 
 enum Screen screen_number = STARTUP;
 static enum Screen last_screen_number = STARTUP;
@@ -60,37 +58,10 @@ void screen_change(button *btn_up, button *btn_down, bool func_status[]) {
     }
 }
 
-void screen_light_sleep(uint64_t sleep_time) {
-    esp_sleep_enable_timer_wakeup(sleep_time);
-    esp_light_sleep_start();
-
-    uint32_t wakeup_causes = esp_sleep_get_wakeup_causes();
-    int64_t now = esp_timer_get_time();
-
-    if (wakeup_causes & (1UL << ESP_SLEEP_WAKEUP_GPIO)) {
-        if (gpio_get_level(PIN_BUTTON_UP) == 0) {
-            if (is_display_inactive || is_display_sleep) {
-                display_wakeup();
-            } else {
-                if (now - last_button_interaction >= BUTTON_DEBOUNCE_US) {
-                    go_screen_up();
-                }
-            }
-
-            last_button_interaction = now;
-        }
-
-        if (gpio_get_level(PIN_BUTTON_DOWN) == 0) {
-            if (is_display_inactive || is_display_sleep) {
-                display_wakeup();
-            } else {
-                if (now - last_button_interaction >= BUTTON_INTERACTION_TIMEOUT_US) {
-                    go_screen_down();
-                }
-            }
-
-            last_button_interaction = now;
-        }
+void screen_light_sleep() {
+    if (screen_number == TIME || screen_number == WEATHER) {
+        esp_sleep_enable_timer_wakeup(SCREEN_SLEEP_TIMEOUT_US);
+        esp_light_sleep_start();
     }
 }
 

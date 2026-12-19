@@ -1,7 +1,6 @@
 #include "i2c.h"
 #include "config/config.h"
-#include "driver/i2c_master.h"
-#include <esp_log.h>
+#include "esp_log.h"
 
 #define I2C_TIMEOUT_MS 100
 

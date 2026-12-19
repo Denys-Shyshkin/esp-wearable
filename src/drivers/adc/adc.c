@@ -1,9 +1,7 @@
 #include "adc.h"
 #include "config/config.h"
 #include "driver/gpio.h"
-#include "esp_adc/adc_oneshot.h"
 #include "utils/utils.h"
-#include <esp_log.h>
 
 #define SMA_WINDOW_SIZE 50
 

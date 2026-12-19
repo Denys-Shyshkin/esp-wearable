@@ -1,7 +1,6 @@
 #include "http_get.h"
 #include "esp_http_client.h"
 #include "esp_log.h"
-#include <esp_log.h>
 
 static const char *TAG = "HTTP";
 
@@ -56,13 +55,13 @@ bool http_get(const char *url) {
     if (client == NULL) {
         return 0;
     }
-    
+
     esp_err_t err = esp_http_client_perform(client);
 
     if (err == ESP_OK) {
         int status_code = esp_http_client_get_status_code(client);
         int content_length = esp_http_client_get_content_length(client);
-        
+
         ESP_LOGI(TAG, "Status = %d", status_code);
         ESP_LOGI(TAG, "Content length = %d", content_length);
         ESP_LOGI(TAG, "Received = %d bytes", response_len);

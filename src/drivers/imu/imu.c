@@ -1,8 +1,7 @@
 #include "imu.h"
-#include "driver/i2c_master.h"
 #include "drivers/i2c/i2c.h"
+#include "esp_log.h"
 #include "esp_timer.h"
-#include <esp_log.h>
 
 #define QMI8658_ID 0x05
 #define IMU_CTRL_CONFIG_LENGTH 3

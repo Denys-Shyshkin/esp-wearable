@@ -1,11 +1,7 @@
 #include "button.h"
 #include "config/config.h"
-#include "driver/gpio.h"
 #include "drivers/display/display.h"
 #include "esp_timer.h"
-#include <esp_log.h>
-
-// static const char *TAG = "BTN";
 
 int64_t last_button_interaction = 0;
 
@@ -60,4 +56,8 @@ static void button_is_pressed(button *btn) {
 void buttons_reading(button *btn_up, button *btn_down) {
     button_is_pressed(btn_up);
     button_is_pressed(btn_down);
+}
+
+bool buttons_idle(button *btn_up, button *btn_down) {
+    return btn_up->btn_state == 1 && btn_up->last_btn_state == 1 && btn_down->btn_state == 1 && btn_down->last_btn_state == 1;
 }

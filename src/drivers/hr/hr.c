@@ -1,9 +1,8 @@
 #include "hr.h"
-#include "driver/i2c_master.h"
 #include "drivers/i2c/i2c.h"
+#include "esp_log.h"
 #include "esp_timer.h"
 #include "utils/utils.h"
-#include <esp_log.h>
 
 #define I2C_ADDR 0x57
 #define PART_ID_ADDR 0xFF

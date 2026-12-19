@@ -6,8 +6,6 @@
 #include "services/graphics/icons.h"
 #include "services/parser/weather.h"
 
-#define WEATHER_SCREEN_SLEEP_TIMEOUT_US 15 * 60 * 1000 * 1000
-
 static void draw_weather_icon(enum Screen_Event event) {
     static char *displayed_icon;
 
@@ -117,8 +115,4 @@ void weather_screen(enum Screen_Event event, bool func_status[]) {
         draw_pressure(event);
         draw_humidity(event);
     }
-
-#ifdef MCU_LIGHT_SLEEP_MODE_ON
-    screen_light_sleep(WEATHER_SCREEN_SLEEP_TIMEOUT_US);
-#endif
 }

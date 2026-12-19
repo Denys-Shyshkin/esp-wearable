@@ -5,7 +5,6 @@
 #include "icons.h"
 #include <esp_log.h>
 #include <math.h>
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 

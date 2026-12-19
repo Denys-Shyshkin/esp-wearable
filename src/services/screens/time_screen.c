@@ -1,16 +1,15 @@
 #include "config/config.h"
 #include "drivers/battery/battery.h"
 #include "drivers/display/display.h"
+#include "esp_log.h"
 #include "esp_timer.h"
 #include "screen_manager.h"
 #include "services/graphics/graphics.h"
 #include "services/graphics/icons.h"
 #include "services/time/time.h"
-#include <esp_log.h>
 
 // static const char *TAG = "TIME SCREEN";
 
-#define TIME_SCREEN_SLEEP_TIMEOUT_US 1 * 1000 * 1000
 #define BAT_PERCENTAGE_UPDATE_INTERVAL_US 1 * 60 * 1000 * 1000
 
 static void draw_bat_percentage(enum Screen_Event event) {
@@ -153,8 +152,4 @@ void time_screen(enum Screen_Event event, imu_sensor *imu, bool func_status[]) {
     if (func_status[IMU_SENSOR]) {
         draw_steps_count(event, imu);
     }
-
-#ifdef MCU_LIGHT_SLEEP_MODE_ON
-    screen_light_sleep(TIME_SCREEN_SLEEP_TIMEOUT_US);
-#endif
 }
