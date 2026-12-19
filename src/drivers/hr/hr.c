@@ -1,7 +1,6 @@
 #include "hr.h"
 #include "drivers/i2c/i2c.h"
 #include "esp_log.h"
-#include "esp_timer.h"
 #include "utils/utils.h"
 
 #define I2C_ADDR 0x57
@@ -38,6 +37,11 @@
 #define SIGNAL_CALMING_DELAY_US 1 * 1000 * 1000
 #define SMA_WINDOW_SIZE 8
 #define INTERVAL_WINDOW_SIZE 20
+
+#define HR_SAMPLE_PERIOD_US 10000
+#define HR_FIFO_DEPTH 32
+#define MIN_BEAT_INTERVAL_US 300000  // 200 BPM
+#define MAX_BEAT_INTERVAL_US 2000000 // 30 BPM
 
 static const char *TAG = "HR";
 
@@ -212,7 +216,7 @@ static int64_t hr_filter_data(uint32_t *raw) {
     return sample - dc_estimate;
 }
 
-static uint8_t hr_interval_to_bpm(int64_t *interval_time) {
+static uint32_t hr_interval_to_bpm(int64_t *interval_time) {
     return 60 * 1000 * 1000 / *interval_time;
 }
 
@@ -231,17 +235,24 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
         .samples_filled = 0,
         .running_sum = 0,
     };
+    static int64_t sample_time = 0;
 
-    int64_t now = esp_timer_get_time();
-    bool is_available;
-    int raw;
+    for (int sample_idx = 0; sample_idx < HR_FIFO_DEPTH; sample_idx++) {
+        bool is_available;
+        int raw;
 
-    esp_err_t raw_error = hr_read_raw(hr, &is_available, &raw);
-    if (raw_error != ESP_OK) {
-        return raw_error;
-    }
+        esp_err_t raw_error = hr_read_raw(hr, &is_available, &raw);
+        if (raw_error != ESP_OK) {
+            return raw_error;
+        }
 
-    if (is_available) {
+        if (!is_available) {
+            break;
+        }
+
+        sample_time += HR_SAMPLE_PERIOD_US;
+        int64_t now = sample_time;
+
         if (raw > DETECTION_THRESHOLD) {
             *is_measuring = true;
 
@@ -256,13 +267,16 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
                     rising_state = false;
 
                     if (last_beat_time != 0) {
-                        interval_buffer[buffer_index] = now - last_beat_time;
+                        int64_t interval = now - last_beat_time;
+                        if (interval >= MIN_BEAT_INTERVAL_US && interval <= MAX_BEAT_INTERVAL_US) {
+                            interval_buffer[buffer_index] = interval;
 
-                        buffer_index++;
+                            buffer_index++;
 
-                        if (buffer_index >= INTERVAL_WINDOW_SIZE) {
-                            buffer_index = 0;
-                            buffer_full = true;
+                            if (buffer_index >= INTERVAL_WINDOW_SIZE) {
+                                buffer_index = 0;
+                                buffer_full = true;
+                            }
                         }
                     }
 
