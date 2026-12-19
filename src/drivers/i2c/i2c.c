@@ -1,5 +1,5 @@
 #include "i2c.h"
-#include "config/config.h"
+#include "config.h"
 #include "esp_log.h"
 
 #define I2C_TIMEOUT_MS 100

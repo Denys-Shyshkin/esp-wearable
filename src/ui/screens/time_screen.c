@@ -1,12 +1,12 @@
-#include "config/config.h"
+#include "app_status.h"
 #include "drivers/battery/battery.h"
 #include "drivers/display/display.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "screen_manager.h"
-#include "services/graphics/graphics.h"
-#include "services/graphics/icons.h"
 #include "services/time/time.h"
+#include "ui/graphics/graphics.h"
+#include "ui/graphics/icons.h"
 
 // static const char *TAG = "TIME SCREEN";
 

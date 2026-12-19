@@ -10,6 +10,6 @@ typedef struct {
     uint8_t buffer_index;
     uint8_t samples_filled;
     uint32_t running_sum;
-} moving_average;
+} moving_average_t;
 
-uint32_t utils_moving_average(moving_average *ma, int raw);
+uint32_t moving_average(moving_average_t *ma, int raw);

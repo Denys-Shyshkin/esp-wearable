@@ -1,10 +1,10 @@
 #include "weather.h"
 #include "cJSON.h"
 #include "drivers/display/display.h"
-#include "drivers/wifi/wifi.h"
 #include "esp_log.h"
 #include "esp_timer.h"
-#include "services/http_requests/http_get.h"
+#include "net/http_get.h"
+#include "net/wifi.h"
 #include "services/time/time.h"
 #include <time.h>
 

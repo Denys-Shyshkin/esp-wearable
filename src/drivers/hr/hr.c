@@ -1,7 +1,7 @@
 #include "hr.h"
 #include "drivers/i2c/i2c.h"
 #include "esp_log.h"
-#include "utils/utils.h"
+#include "utils/moving_average.h"
 
 #define I2C_ADDR 0x57
 #define PART_ID_ADDR 0xFF
@@ -265,7 +265,7 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
     static bool buffer_full = false;
     static uint32_t interval_buffer[INTERVAL_WINDOW_SIZE] = {0};
     static uint8_t buffer_index = 0;
-    static moving_average hr_ma = MOVING_AVERAGE_INIT;
+    static moving_average_t hr_ma = MOVING_AVERAGE_INIT;
     static int64_t sample_time = 0;
 
     for (int sample_idx = 0; sample_idx < HR_FIFO_DEPTH; sample_idx++) {
@@ -290,7 +290,7 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
             if (touch_detected_time == 0) {
                 touch_detected_time = now;
             }
-            uint32_t smooth = utils_moving_average(&hr_ma, raw);
+            uint32_t smooth = moving_average(&hr_ma, raw);
             int64_t filtered = hr_filter_data(&smooth);
 
             if (now - touch_detected_time >= SIGNAL_CALMING_DELAY_US) {
@@ -338,7 +338,7 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
             buffer_full = false;
 
             is_first_read = true;
-            hr_ma = (moving_average)MOVING_AVERAGE_INIT;
+            hr_ma = (moving_average_t)MOVING_AVERAGE_INIT;
             rising_state = false;
 
             for (int i = 0; i < INTERVAL_WINDOW_SIZE; i++) {

@@ -1,5 +1,5 @@
 #include "button.h"
-#include "config/config.h"
+#include "config.h"
 #include "drivers/display/display.h"
 #include "esp_timer.h"
 

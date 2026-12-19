@@ -1,5 +1,5 @@
 #include "display.h"
-#include "config/config.h"
+#include "config.h"
 #include "driver/gpio.h"
 #include "driver/ledc.h"
 #include "drivers/button/button.h"

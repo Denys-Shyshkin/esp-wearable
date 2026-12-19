@@ -1,10 +1,10 @@
-#include "config/config.h"
+#include "app_status.h"
 #include "drivers/display/display.h"
 #include "screen_manager.h"
-#include "services/graphics/font_8x8.h"
-#include "services/graphics/graphics.h"
-#include "services/graphics/icons.h"
-#include "services/parser/weather.h"
+#include "services/weather/weather.h"
+#include "ui/graphics/font_8x8.h"
+#include "ui/graphics/graphics.h"
+#include "ui/graphics/icons.h"
 #include <string.h>
 
 static void draw_weather_icon(enum Screen_Event event) {

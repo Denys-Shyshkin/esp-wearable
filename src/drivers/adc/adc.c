@@ -1,7 +1,7 @@
 #include "adc.h"
 #include "driver/gpio.h"
 #include "esp_adc/adc_cali_scheme.h"
-#include "utils/utils.h"
+#include "utils/moving_average.h"
 
 #define SMA_WINDOW_SIZE 50
 
@@ -32,7 +32,7 @@ void adc_init(adc_channel_t chan) {
 void adc_read_cali_voltage(adc_channel_t chan, int *voltage_mv) {
     int raw;
     static int last_read_voltage = 0;
-    static moving_average adc_ma = {
+    static moving_average_t adc_ma = {
         .sample_buffer = {0},
         .window_size = SMA_WINDOW_SIZE,
         .buffer_index = 0,
@@ -46,7 +46,7 @@ void adc_read_cali_voltage(adc_channel_t chan, int *voltage_mv) {
         return;
     }
 
-    int averaging = utils_moving_average(&adc_ma, raw);
+    int averaging = moving_average(&adc_ma, raw);
 
     int voltage = 0;
     esp_err_t cali_err = adc_cali_raw_to_voltage(adc_cali_handle, averaging, &voltage);

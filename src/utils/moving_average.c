@@ -1,8 +1,8 @@
-#include "utils.h"
+#include "moving_average.h"
 
-uint32_t utils_moving_average(moving_average *ma, int raw) {
+uint32_t moving_average(moving_average_t *ma, int raw) {
     if (ma->window_size > MAX_WINDOW_SIZE || ma->window_size == 0) {
-        return raw; 
+        return raw;
     }
 
     ma->running_sum -= ma->sample_buffer[ma->buffer_index];

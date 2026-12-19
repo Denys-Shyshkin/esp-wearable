@@ -1,8 +1,8 @@
-#include "config/config.h"
+#include "app_status.h"
 #include "drivers/display/display.h"
 #include "screen_manager.h"
-#include "services/graphics/graphics.h"
-#include "services/graphics/icons.h"
+#include "ui/graphics/graphics.h"
+#include "ui/graphics/icons.h"
 
 void startup_screen(enum Screen_Event event, bool func_status[]) {
     if (event == ENTER) {
@@ -16,7 +16,6 @@ void startup_screen(enum Screen_Event event, bool func_status[]) {
         if (!is_controls_displayed) {
             gfx_draw_icon(200, 30, start, COLOR_SUCCESS, 1);
             gfx_fill_rect(235, 30, 2, 30, COLOR_SUCCESS);
-
 
             bool has_fails = false;
             for (int i = 0; i < FUNC_TOTAL_COUNT; i++) {

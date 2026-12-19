@@ -1,9 +1,9 @@
 #include "drivers/display/display.h"
-#include "drivers/wifi/wifi.h"
 #include "esp_log.h"
 #include "esp_netif_sntp.h"
 #include "esp_sntp.h"
 #include "esp_timer.h"
+#include "net/wifi.h"
 #include <stdlib.h>
 #include <sys/time.h>
 #include <time.h>

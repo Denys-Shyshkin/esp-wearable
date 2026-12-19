@@ -1,4 +1,5 @@
-#include "config/config.h"
+#include "app_status.h"
+#include "config.h"
 #include "driver/i2c_master.h"
 #include "drivers/adc/adc.h"
 #include "drivers/battery/battery.h"
@@ -7,16 +8,16 @@
 #include "drivers/hr/hr.h"
 #include "drivers/i2c/i2c.h"
 #include "drivers/imu/imu.h"
-#include "drivers/wifi/wifi.h"
 #include "esp_log.h"
 #include "esp_sleep.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "services/graphics/graphics.h"
-#include "services/parser/weather.h"
-#include "services/screens/screen_manager.h"
-#include "services/screens/startup_screen.h"
+#include "net/wifi.h"
 #include "services/time/time.h"
+#include "services/weather/weather.h"
+#include "ui/graphics/graphics.h"
+#include "ui/screens/screen_manager.h"
+#include "ui/screens/startup_screen.h"
 
 #define INIT_STATUSES_QTY 2
 #define SUPERLOOP_DELAY 10

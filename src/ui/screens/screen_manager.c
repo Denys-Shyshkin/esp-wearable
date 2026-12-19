@@ -1,5 +1,5 @@
 #include "screen_manager.h"
-#include "config/config.h"
+#include "app_status.h"
 #include "drivers/display/display.h"
 #include "esp_sleep.h"
 #include "esp_system.h"

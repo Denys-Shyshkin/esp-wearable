@@ -1,8 +1,8 @@
-#include "config/config.h"
+#include "app_status.h"
 #include "drivers/display/display.h"
 #include "screen_manager.h"
-#include "services/graphics/graphics.h"
-#include "services/graphics/icons.h"
+#include "ui/graphics/graphics.h"
+#include "ui/graphics/icons.h"
 
 #define HEART_DRAW_DELAY_US (400 * 1000)
 #define HEART_ANIM_FRAMES_QTY 2

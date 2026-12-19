@@ -1,5 +1,5 @@
 #include "battery.h"
-#include "config/config.h"
+#include "config.h"
 #include "driver/gpio.h"
 #include "drivers/adc/adc.h"
 
