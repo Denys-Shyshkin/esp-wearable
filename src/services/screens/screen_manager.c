@@ -65,7 +65,7 @@ void screen_light_sleep(uint64_t sleep_time) {
     esp_light_sleep_start();
 
     uint32_t wakeup_causes = esp_sleep_get_wakeup_causes();
-    uint32_t now = esp_timer_get_time();
+    int64_t now = esp_timer_get_time();
 
     if (wakeup_causes & (1UL << ESP_SLEEP_WAKEUP_GPIO)) {
         if (gpio_get_level(PIN_BUTTON_UP) == 0) {

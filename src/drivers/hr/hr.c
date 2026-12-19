@@ -35,8 +35,8 @@
 #define BEAT_THRESHOLD_UPPER 50
 #define BEAT_THRESHOLD_LOWER -50
 #define DETECTION_THRESHOLD 9500
-#define BMP_AVERAGE_TIME 5 * 1000 * 1000
-#define SIGNAL_CALMING_DELAY 1 * 1000 * 1000
+#define BMP_AVERAGE_TIME_US 5 * 1000 * 1000
+#define SIGNAL_CALMING_DELAY_US 1 * 1000 * 1000
 #define SMA_WINDOW_SIZE 8
 #define INTERVAL_WINDOW_SIZE 20
 
@@ -213,20 +213,20 @@ static int64_t hr_filter_data(uint32_t *raw) {
     return sample - dc_estimate;
 }
 
-static uint8_t hr_interval_to_bpm(uint32_t *interval_time) {
+static uint8_t hr_interval_to_bpm(int64_t *interval_time) {
     return 60 * 1000 * 1000 / *interval_time;
 }
 
 esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
-    static uint32_t touch_detected_time = 0;
+    static int64_t touch_detected_time = 0;
     static bool rising_state = false;
-    static uint32_t last_beat_time = 0;
-    static uint32_t last_bpm_record = 0;
+    static int64_t last_beat_time = 0;
+    static int64_t last_bpm_record = 0;
     static bool buffer_full = false;
     static uint32_t interval_buffer[INTERVAL_WINDOW_SIZE] = {0};
     static uint8_t buffer_index = 0;
 
-    uint32_t now = esp_timer_get_time();
+    int64_t now = esp_timer_get_time();
     bool is_available;
     int raw;
 
@@ -245,7 +245,7 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
             uint32_t smooth = utils_moving_average(&raw, SMA_WINDOW_SIZE);
             int64_t filtered = hr_filter_data(&smooth);
 
-            if (now - touch_detected_time >= SIGNAL_CALMING_DELAY) {
+            if (now - touch_detected_time >= SIGNAL_CALMING_DELAY_US) {
                 if (rising_state && filtered > BEAT_THRESHOLD_UPPER) {
                     rising_state = false;
 
@@ -265,17 +265,17 @@ esp_err_t hr_read_bpm(hr_sensor *hr, bool *is_measuring, uint32_t *bpm) {
                     rising_state = true;
                 }
 
-                if (now - last_bpm_record >= BMP_AVERAGE_TIME) {
+                if (now - last_bpm_record >= BMP_AVERAGE_TIME_US) {
                     uint8_t intervals_qty = buffer_full ? INTERVAL_WINDOW_SIZE : (buffer_index > 1 ? buffer_index - 1 : 0);
 
                     if (intervals_qty > 0) {
-                        uint32_t interval_sums = 0;
+                        int64_t interval_sums = 0;
 
                         for (int i = 0; i < intervals_qty; i++) {
                             interval_sums += interval_buffer[i];
                         }
 
-                        uint32_t avg_interval_time = interval_sums / intervals_qty;
+                        int64_t avg_interval_time = interval_sums / intervals_qty;
                         *bpm = hr_interval_to_bpm(&avg_interval_time);
 
                         ESP_LOGI(TAG, "BPM: %ld | intervals: %d", *bpm, intervals_qty);

@@ -7,7 +7,7 @@
 
 // static const char *TAG = "BTN";
 
-uint64_t last_button_interaction = 0;
+int64_t last_button_interaction = 0;
 
 static void button_init(button *btn, gpio_num_t gpio) {
     btn->gpio = gpio;
@@ -28,7 +28,7 @@ void buttons_init(button *btn_up, button *btn_down) {
 }
 
 static void button_is_pressed(button *btn) {
-    uint32_t now = esp_timer_get_time();
+    int64_t now = esp_timer_get_time();
 
     bool button_read = gpio_get_level(btn->gpio);
 

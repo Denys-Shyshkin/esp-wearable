@@ -124,10 +124,10 @@ static esp_err_t imu_config(imu_sensor *imu) {
 
 static esp_err_t imu_check_cmd_done(imu_sensor *imu) {
     uint8_t status = 0;
-    uint64_t start_time = esp_timer_get_time();
+    int64_t start_time = esp_timer_get_time();
 
     while ((status & (1 << 7)) == 0) {
-        uint64_t now = esp_timer_get_time();
+        int64_t now = esp_timer_get_time();
 
         esp_err_t status_error = i2c_read_regs(imu->i2c_dev, OUTPUT_STATUSINT_ADDR, &status, 1);
         if (status_error != ESP_OK) {

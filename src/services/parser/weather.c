@@ -89,8 +89,8 @@ bool parse_weather() {
 }
 
 bool weather_update() {
-    uint32_t now = esp_timer_get_time();
-    static uint32_t last_weather_update = 0;
+    int64_t now = esp_timer_get_time();
+    static int64_t last_weather_update = 0;
 
     if (now - last_weather_update >= WEATHER_UPDATE_DELAY_US || last_weather_update == 0) {
         last_weather_update = now;

@@ -15,13 +15,13 @@
 
 static void draw_bat_percentage(enum Screen_Event event) {
     static uint8_t displayed_percentage;
-    static uint64_t last_update = 0;
+    static int64_t last_update = 0;
     static bool charging_state_displayed = false;
 
     uint8_t percentage;
     battery_read_percentage(&percentage);
 
-    uint64_t now = esp_timer_get_time();
+    int64_t now = esp_timer_get_time();
 
     if ((((displayed_percentage > percentage && !battery_is_charging) || (displayed_percentage < percentage && battery_is_charging)) && now - last_update >= BAT_PERCENTAGE_UPDATE_INTERVAL_US) ||
         event == ENTER) {

@@ -171,8 +171,8 @@ void display_clear() {
     display_fill_rect(0, 0, 240, 240, 0x0000);
 }
 
-void display_auto_inactive(uint64_t inactive_timeout) {
-    uint64_t now = esp_timer_get_time();
+void display_auto_inactive(int64_t inactive_timeout) {
+    int64_t now = esp_timer_get_time();
 
     if (now - last_button_interaction >= inactive_timeout && !is_display_inactive) {
         display_brightness_percentage(50);
@@ -181,8 +181,8 @@ void display_auto_inactive(uint64_t inactive_timeout) {
     }
 }
 
-void display_auto_sleep(uint64_t sleep_timeout) {
-    uint64_t now = esp_timer_get_time();
+void display_auto_sleep(int64_t sleep_timeout) {
+    int64_t now = esp_timer_get_time();
 
     if (now - last_button_interaction >= sleep_timeout && !is_display_sleep) {
         esp_lcd_panel_disp_sleep(panel_handle, true);

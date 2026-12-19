@@ -137,11 +137,11 @@ void gfx_draw_alignment_lines() {
     gfx_draw_line(160, 0, 160, 240, YELLOW_COLOR);
 }
 
-void gfx_animation(uint16_t x, uint16_t y, uint16_t width, uint16_t height, const animation_frame frames[], uint8_t frames_qty, uint32_t frames_delay) {
-    uint32_t now = esp_timer_get_time();
+void gfx_animation(uint16_t x, uint16_t y, uint16_t width, uint16_t height, const animation_frame frames[], uint8_t frames_qty, int64_t frames_delay) {
+    int64_t now = esp_timer_get_time();
 
     static uint8_t current_frame = 0;
-    static uint32_t last_frame_draw = 0;
+    static int64_t last_frame_draw = 0;
 
     if (now - last_frame_draw >= frames_delay) {
         last_frame_draw = now;
