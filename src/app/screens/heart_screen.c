@@ -1,6 +1,7 @@
 #include "app/app_status.h"
 #include "drivers/display/display.h"
 #include "screen_manager.h"
+#include "services/bpm/bpm.h"
 #include "services/graphics/graphics.h"
 #include "services/graphics/icons.h"
 
@@ -35,7 +36,7 @@ void heart_screen(enum Screen_Event event, hr_sensor *hr, bool func_status[]) {
         static uint32_t bpm = 0;
         static uint32_t last_bpm = 0;
 
-        hr_read_bpm(hr, &is_measuring, &bpm);
+        bpm_read(hr, &is_measuring, &bpm);
 
         if (is_measuring) {
             gfx_animation(90, 50, 65, 60, beating_heart, HEART_ANIM_FRAMES_QTY, HEART_DRAW_DELAY_US);
