@@ -1,9 +1,9 @@
 #include "app/app_status.h"
-#include "drivers/battery/battery.h"
 #include "drivers/display/display.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "screen_manager.h"
+#include "services/battery_level/battery_level.h"
 #include "services/graphics/graphics.h"
 #include "services/graphics/icons.h"
 #include "services/time/time.h"
@@ -18,11 +18,12 @@ static void draw_bat_percentage(enum Screen_Event event) {
     static bool charging_state_displayed = false;
 
     uint8_t percentage;
-    battery_read_percentage(&percentage);
+    battery_level_read(&percentage);
 
     int64_t now = esp_timer_get_time();
 
-    if ((((displayed_percentage > percentage && !battery_is_charging) || (displayed_percentage < percentage && battery_is_charging)) && now - last_update >= BAT_PERCENTAGE_UPDATE_INTERVAL_US) ||
+    if ((((displayed_percentage > percentage && !battery_level_is_charging()) || (displayed_percentage < percentage && battery_level_is_charging())) &&
+         now - last_update >= BAT_PERCENTAGE_UPDATE_INTERVAL_US) ||
         event == ENTER) {
         gfx_fill_rect(98, 10, 70, 15, COLOR_BACKGROUND); // clear percentage
         char percentage_buffer[10];
@@ -33,14 +34,14 @@ static void draw_bat_percentage(enum Screen_Event event) {
         last_update = now;
     }
 
-    if (charging_state_displayed != battery_is_charging || event == ENTER) {
-        if (battery_is_charging) {
+    if (charging_state_displayed != battery_level_is_charging() || event == ENTER) {
+        if (battery_level_is_charging()) {
             gfx_draw_icon(60, 0, charging, COLOR_SUCCESS, 1);
         } else {
             gfx_fill_rect(60, 0, 30, 40, COLOR_BACKGROUND);
         }
 
-        charging_state_displayed = battery_is_charging;
+        charging_state_displayed = battery_level_is_charging();
     }
 }
 
