@@ -1,4 +1,6 @@
-#include "app_status.h"
+#include "app/app_status.h"
+#include "app/screens/screen_manager.h"
+#include "app/screens/startup_screen.h"
 #include "config.h"
 #include "driver/i2c_master.h"
 #include "drivers/adc/adc.h"
@@ -8,16 +10,14 @@
 #include "drivers/hr/hr.h"
 #include "drivers/i2c/i2c.h"
 #include "drivers/imu/imu.h"
+#include "drivers/wifi/wifi.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "net/wifi.h"
+#include "services/graphics/graphics.h"
 #include "services/power/power.h"
 #include "services/time/time.h"
 #include "services/weather/weather.h"
-#include "ui/graphics/graphics.h"
-#include "ui/screens/screen_manager.h"
-#include "ui/screens/startup_screen.h"
 
 #define INIT_STATUSES_QTY 2
 #define SUPERLOOP_DELAY 10

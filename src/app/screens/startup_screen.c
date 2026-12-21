@@ -1,8 +1,8 @@
-#include "app_status.h"
+#include "app/app_status.h"
 #include "drivers/display/display.h"
 #include "screen_manager.h"
-#include "ui/graphics/graphics.h"
-#include "ui/graphics/icons.h"
+#include "services/graphics/graphics.h"
+#include "services/graphics/icons.h"
 
 void startup_screen(enum Screen_Event event, bool func_status[]) {
     if (event == ENTER) {
