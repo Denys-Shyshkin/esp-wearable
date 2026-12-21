@@ -50,14 +50,16 @@ bool time_sync(void) {
     return true;
 }
 
-void time_sync_update(void) {
+bool time_sync_update(void) {
     int64_t now = esp_timer_get_time();
     static int64_t last_sync = 0;
 
     if (now - last_sync >= TIME_SYNC_INTERVAL_US && power_is_display_off()) {
         last_sync = now;
-        time_sync();
+        return time_sync();
     }
+
+    return false;
 }
 
 void time_get(struct tm *timeinfo) {

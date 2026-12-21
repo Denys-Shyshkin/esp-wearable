@@ -94,6 +94,21 @@ static void draw_date(enum Screen_Event event, struct tm *timeinfo) {
     }
 }
 
+static void draw_sync_status(enum Screen_Event event, bool is_synced) {
+    static bool displayed_is_synced = false;
+
+    if (displayed_is_synced != is_synced || event == ENTER) {
+        gfx_fill_rect(50, 150, 144, 8, COLOR_BACKGROUND);
+
+        if (!is_synced) {
+            const char *not_synced = "Time is not synced";
+            gfx_draw_text(50, 150, not_synced, COLOR_ERROR, 1);
+        }
+
+        displayed_is_synced = is_synced;
+    }
+}
+
 static uint8_t get_steps_count_position(uint32_t steps) {
     if (steps > 9999)
         return 80;
@@ -136,11 +151,6 @@ void time_screen(enum Screen_Event event, imu_sensor *imu, bool func_status[]) {
         const char *time_separator = ":";
         gfx_draw_text(103, 95, time_separator, COLOR_PRIMARY, 5);
 
-        if (!func_status[TIME_SYNC]) {
-            const char *not_synced = "Time is not synced";
-            gfx_draw_text(50, 150, not_synced, COLOR_ERROR, 1);
-        }
-
         if (!func_status[IMU_SENSOR]) {
             const char *not_found = "Sensor not found";
             gfx_draw_text(50, 225, not_found, COLOR_ERROR, 1);
@@ -152,6 +162,7 @@ void time_screen(enum Screen_Event event, imu_sensor *imu, bool func_status[]) {
     draw_seconds(event, &timeinfo);
     draw_hours_minutes(event, &timeinfo);
     draw_date(event, &timeinfo);
+    draw_sync_status(event, func_status[TIME_SYNC]);
 
     if (func_status[IMU_SENSOR]) {
         draw_steps_count(event, imu);

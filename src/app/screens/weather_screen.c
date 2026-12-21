@@ -74,7 +74,31 @@ static void draw_humidity(enum Screen_Event event) {
     }
 }
 
+static void weather_screen_layout(void) {
+    gfx_draw_spec_char(160, 60, degree_char, COLOR_PRIMARY, 4);
+
+    const char *temp_unit = "C";
+    gfx_draw_text(190, 60, temp_unit, COLOR_PRIMARY, 5);
+
+    gfx_draw_line(20, 120, 220, 120, COLOR_PRIMARY);
+
+    gfx_draw_icon(30, 130, wind_icon, COLOR_PRIMARY, 1);
+    const char *wind_units = "km/h";
+    gfx_draw_text(160, 140, wind_units, COLOR_PRIMARY, 2);
+
+    gfx_draw_icon(30, 170, pressure_icon, COLOR_PRIMARY, 1);
+    const char *pressure_units = "mbar";
+    gfx_draw_text(160, 180, pressure_units, COLOR_PRIMARY, 2);
+
+    gfx_draw_icon(30, 210, humidity_icon, COLOR_PRIMARY, 1);
+
+    const char *humidity_units = "%";
+    gfx_draw_text(160, 220, humidity_units, COLOR_PRIMARY, 2);
+}
+
 void weather_screen(enum Screen_Event event, bool func_status[]) {
+    static bool displayed_status = false;
+
     if (event == ENTER) {
         display_clear();
 
@@ -84,25 +108,7 @@ void weather_screen(enum Screen_Event event, bool func_status[]) {
         gfx_draw_line(60, 30, 180, 30, COLOR_PRIMARY);
 
         if (func_status[WEATHER_UPDATE]) {
-            gfx_draw_spec_char(160, 60, degree_char, COLOR_PRIMARY, 4);
-
-            const char *temp_unit = "C";
-            gfx_draw_text(190, 60, temp_unit, COLOR_PRIMARY, 5);
-
-            gfx_draw_line(20, 120, 220, 120, COLOR_PRIMARY);
-
-            gfx_draw_icon(30, 130, wind_icon, COLOR_PRIMARY, 1);
-            const char *wind_units = "km/h";
-            gfx_draw_text(160, 140, wind_units, COLOR_PRIMARY, 2);
-
-            gfx_draw_icon(30, 170, pressure_icon, COLOR_PRIMARY, 1);
-            const char *pressure_units = "mbar";
-            gfx_draw_text(160, 180, pressure_units, COLOR_PRIMARY, 2);
-
-            gfx_draw_icon(30, 210, humidity_icon, COLOR_PRIMARY, 1);
-
-            const char *humidity_units = "%";
-            gfx_draw_text(160, 220, humidity_units, COLOR_PRIMARY, 2);
+            weather_screen_layout();
         } else {
             const char *no_data = "No data";
             gfx_draw_text(70, 50, no_data, COLOR_ERROR, 2);
@@ -110,10 +116,17 @@ void weather_screen(enum Screen_Event event, bool func_status[]) {
     }
 
     if (func_status[WEATHER_UPDATE]) {
+        if (displayed_status != func_status[WEATHER_UPDATE]) {
+            gfx_fill_rect(70, 50, 120, 16, COLOR_BACKGROUND); // clear "No data"
+            weather_screen_layout();
+        }
+
         draw_weather_icon(event);
         draw_temperature(event);
         draw_wind(event);
         draw_pressure(event);
         draw_humidity(event);
+
+        displayed_status = true;
     }
 }

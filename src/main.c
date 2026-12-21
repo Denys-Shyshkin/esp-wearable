@@ -86,8 +86,13 @@ void app_main(void) {
     battery_charge_pin_init();
 
     while (1) {
-        weather_update();
-        time_sync_update();
+        if (weather_update()) {
+            func_status[WEATHER_UPDATE] = true;
+        }
+
+        if (time_sync_update()) {
+            func_status[TIME_SYNC] = true;
+        }
 
         buttons_reading(&btn_up, &btn_down);
         power_handle_buttons(&btn_up, &btn_down);
