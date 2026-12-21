@@ -12,5 +12,5 @@ typedef struct {
 
 extern weather_data weather;
 
-bool parse_weather();
-bool weather_update();
+bool parse_weather(void);
+bool weather_update(void);

@@ -33,5 +33,5 @@ void gfx_draw_base_char(int16_t x, int16_t y, char c, uint16_t color, uint8_t sc
 void gfx_draw_text(int16_t x, int16_t y, const char *text, uint16_t color, uint8_t scale);
 void gfx_draw_spec_char(int16_t x, int16_t y, const uint8_t special_char[], uint16_t color, uint8_t scale);
 void gfx_draw_icon(int16_t x, int16_t y, const uint32_t *icon, uint16_t color, uint8_t scale);
-void gfx_draw_alignment_lines();
+void gfx_draw_alignment_lines(void);
 void gfx_animation(uint16_t x, uint16_t y, uint16_t width, uint16_t height, const animation_frame frames[], uint8_t frames_qty, int64_t frames_delay);

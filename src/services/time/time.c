@@ -1,9 +1,9 @@
-#include "drivers/display/display.h"
 #include "esp_log.h"
 #include "esp_netif_sntp.h"
 #include "esp_sntp.h"
 #include "esp_timer.h"
 #include "net/wifi.h"
+#include "services/power/power.h"
 #include <stdlib.h>
 #include <sys/time.h>
 #include <time.h>
@@ -54,7 +54,7 @@ void time_sync_update(void) {
     int64_t now = esp_timer_get_time();
     static int64_t last_sync = 0;
 
-    if (now - last_sync >= TIME_SYNC_INTERVAL_US && is_display_sleep) {
+    if (now - last_sync >= TIME_SYNC_INTERVAL_US && power_is_display_off()) {
         last_sync = now;
         time_sync();
     }

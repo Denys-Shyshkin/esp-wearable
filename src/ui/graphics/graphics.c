@@ -124,7 +124,7 @@ void gfx_draw_spec_char(int16_t x, int16_t y, const uint8_t special_char[], uint
     gfx_draw_char(x, y, special_char, color, scale);
 }
 
-void gfx_draw_alignment_lines() {
+void gfx_draw_alignment_lines(void) {
     // Screen center lines
     gfx_draw_line(120, 0, 120, 240, RED_COLOR);
     gfx_draw_line(0, 120, 240, 120, RED_COLOR);

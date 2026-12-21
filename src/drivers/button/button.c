@@ -1,9 +1,6 @@
 #include "button.h"
 #include "config.h"
-#include "drivers/display/display.h"
 #include "esp_timer.h"
-
-int64_t last_button_interaction = 0;
 
 static void button_init(button *btn, gpio_num_t gpio) {
     btn->gpio = gpio;
@@ -37,15 +34,7 @@ static void button_is_pressed(button *btn) {
             btn->btn_state = button_read;
 
             if (button_read == 0) {
-                if (is_display_inactive || is_display_sleep) {
-                    display_wakeup();
-                } else {
-                    if (now - last_button_interaction >= BUTTON_INTERACTION_TIMEOUT_US) {
-                        btn->is_btn_pressed = 1;
-                    }
-                }
-
-                last_button_interaction = now;
+                btn->is_btn_pressed = 1;
             }
         }
     }

@@ -1,10 +1,10 @@
 #include "weather.h"
 #include "cJSON.h"
-#include "drivers/display/display.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "net/http_get.h"
 #include "net/wifi.h"
+#include "services/power/power.h"
 #include "services/time/time.h"
 #include <time.h>
 
@@ -16,7 +16,7 @@ const char *weather_url = "http://jaam.net.ua/weather_statuses_v2.json";
 
 weather_data weather = {0};
 
-bool parse_weather() {
+bool parse_weather(void) {
     response_buffer[response_len] = '\0';
 
     cJSON *root = cJSON_Parse(response_buffer);
@@ -90,11 +90,11 @@ bool parse_weather() {
     return 1;
 }
 
-bool weather_update() {
+bool weather_update(void) {
     int64_t now = esp_timer_get_time();
     static int64_t last_weather_update = 0;
 
-    if ((now - last_weather_update >= WEATHER_UPDATE_DELAY_US && is_display_sleep) || last_weather_update == 0) {
+    if ((now - last_weather_update >= WEATHER_UPDATE_DELAY_US && power_is_display_off()) || last_weather_update == 0) {
         last_weather_update = now;
 
         if (!wifi_on()) {

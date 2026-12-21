@@ -1,21 +1,17 @@
 #include "screen_manager.h"
 #include "app_status.h"
-#include "drivers/display/display.h"
-#include "esp_sleep.h"
 #include "esp_system.h"
 #include "heart_screen.h"
 #include "startup_screen.h"
 #include "time_screen.h"
 #include "weather_screen.h"
 
-#define SCREEN_SLEEP_TIMEOUT_US (1 * 1000 * 1000)
-
 enum Screen screen_number = STARTUP;
 static enum Screen last_screen_number = STARTUP;
 
 const uint8_t MAX_SCREENS_QTY = TOTAL_COUNT - 1;
 
-void go_screen_up() {
+void go_screen_up(void) {
     if (screen_number >= MAX_SCREENS_QTY) {
         screen_number = TIME;
     } else {
@@ -23,7 +19,7 @@ void go_screen_up() {
     }
 }
 
-void go_screen_down() {
+void go_screen_down(void) {
     if (screen_number <= TIME) {
         screen_number = MAX_SCREENS_QTY;
     } else {
@@ -58,11 +54,8 @@ void screen_change(button *btn_up, button *btn_down, bool func_status[]) {
     }
 }
 
-void screen_light_sleep() {
-    if (screen_number == TIME || screen_number == WEATHER) {
-        esp_sleep_enable_timer_wakeup(SCREEN_SLEEP_TIMEOUT_US);
-        esp_light_sleep_start();
-    }
+bool screen_sleep_allowed(void) {
+    return screen_number == TIME || screen_number == WEATHER;
 }
 
 void screen_manager(imu_sensor *imu, hr_sensor *hr, bool func_status[]) {

@@ -15,7 +15,7 @@ static void IRAM_ATTR gpio_isr_handler(void *arg) {
     battery_is_charging = gpio_get_level(PIN_CHARGE) == 1;
 }
 
-void battery_charge_pin_init() {
+void battery_charge_pin_init(void) {
     gpio_config_t io_config = {
         .pin_bit_mask = 1ULL << PIN_CHARGE,
         .mode = GPIO_MODE_INPUT,
