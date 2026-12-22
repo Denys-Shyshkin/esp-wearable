@@ -8,6 +8,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define GFX_BUFFER_PIXELS (64 * 64)
+
+static uint16_t gfx_buffer[GFX_BUFFER_PIXELS];
+
 static uint16_t max(uint16_t a, uint16_t b) {
     return (a > b) ? a : b;
 }
@@ -62,31 +66,47 @@ void gfx_draw_rect(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint
 }
 
 static void gfx_draw_char(int16_t x, int16_t y, const uint8_t *glyph, uint16_t color, uint8_t scale) {
-    for (uint8_t row = 0; row < FONT_8X8_ROWS_QTY; row++) {
-        uint8_t row_data = glyph[row];
+    uint16_t width = FONT_8X8_COLS_QTY * scale;
+    uint16_t height = FONT_8X8_ROWS_QTY * scale;
 
-        for (uint8_t col = 0; col < FONT_8X8_COLS_QTY; col++) {
-            bool pixel_on = (row_data >> col) & 1;
+    if (x < 0 || y < 0 || x >= LCD_H_RES || y >= LCD_V_RES || width * height > GFX_BUFFER_PIXELS) {
+        return;
+    }
 
-            if (pixel_on) {
-                gfx_fill_rect(x + col * scale, y + row * scale, scale, scale, color);
-            }
+    display_clip_rect(x, y, &width, &height);
+
+    for (uint16_t py = 0; py < height; py++) {
+        uint8_t row_data = glyph[py / scale];
+
+        for (uint16_t px = 0; px < width; px++) {
+            bool pixel_on = (row_data >> (px / scale)) & 1;
+            gfx_buffer[py * width + px] = pixel_on ? color : COLOR_BACKGROUND;
         }
     }
+
+    display_draw_buffer(x, y, width, height, gfx_buffer);
 }
 
 void gfx_draw_icon(int16_t x, int16_t y, const uint32_t *icon, uint16_t color, uint8_t scale) {
-    for (uint8_t row = 0; row < ICON_ROWS_QTY; row++) {
-        uint32_t row_data = icon[row];
+    uint16_t width = ICON_COLS_QTY * scale;
+    uint16_t height = ICON_ROWS_QTY * scale;
 
-        for (uint8_t col = 0; col < ICON_COLS_QTY; col++) {
-            bool pixel_on = (row_data >> ((ICON_COLS_QTY - 1) - col)) & 1;
+    if (x < 0 || y < 0 || x >= LCD_H_RES || y >= LCD_V_RES || width * height > GFX_BUFFER_PIXELS) {
+        return;
+    }
 
-            if (pixel_on) {
-                gfx_fill_rect(x + col * scale, y + row * scale, scale, scale, color);
-            }
+    display_clip_rect(x, y, &width, &height);
+
+    for (uint16_t py = 0; py < height; py++) {
+        uint32_t row_data = icon[py / scale];
+
+        for (uint16_t px = 0; px < width; px++) {
+            bool pixel_on = (row_data >> ((ICON_COLS_QTY - 1) - px / scale)) & 1;
+            gfx_buffer[py * width + px] = pixel_on ? color : COLOR_BACKGROUND;
         }
     }
+
+    display_draw_buffer(x, y, width, height, gfx_buffer);
 }
 
 void gfx_draw_base_char(int16_t x, int16_t y, char c, uint16_t color, uint8_t scale) {

@@ -9,8 +9,6 @@
 #include "esp_log.h"
 #include <math.h>
 
-#define LCD_H_RES 240
-#define LCD_V_RES 240
 #define LCD_PIXEL_CLOCK_HZ (20 * 1000 * 1000)
 #define LCD_CMD_BITS 8
 #define LCD_PARAM_BITS 8
@@ -24,6 +22,21 @@
 static const char *TAG = "DISPLAY";
 
 static esp_lcd_panel_handle_t panel_handle = NULL;
+
+static volatile bool is_transfer_complete = false;
+
+static bool IRAM_ATTR display_on_trans_done(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_data_t *edata, void *ctx) {
+    is_transfer_complete = true;
+    return false;
+}
+
+static void display_send(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, const void *data) {
+    is_transfer_complete = false;
+    esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x1, y1, data);
+
+    while (!is_transfer_complete) {
+    }
+}
 
 static bool display_validate_start(uint16_t x, uint16_t y) {
     if (x >= LCD_H_RES || y >= LCD_V_RES) {
@@ -115,6 +128,7 @@ void display_init(void) {
         .lcd_param_bits = LCD_PARAM_BITS,
         .spi_mode = 0,
         .trans_queue_depth = 10,
+        .on_color_trans_done = display_on_trans_done,
     };
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)LCD_HOST, &io_config, &io_handle));
 
@@ -141,7 +155,7 @@ void display_draw_pixel(uint16_t x, uint16_t y, uint16_t color) {
         return;
     }
 
-    esp_lcd_panel_draw_bitmap(panel_handle, x, y, x + 1, y + 1, &color);
+    display_send(x, y, x + 1, y + 1, &color);
 }
 
 void display_fill_rect(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint16_t color) {
@@ -159,7 +173,7 @@ void display_fill_rect(uint16_t x, uint16_t y, uint16_t width, uint16_t height, 
 
     // Iteration thru all rows
     for (uint16_t row = y; row < (y + height); row++) {
-        esp_lcd_panel_draw_bitmap(panel_handle, x, row, x + width, row + 1, buffer);
+        display_send(x, row, x + width, row + 1, buffer);
     }
 }
 
@@ -169,4 +183,12 @@ void display_clear(void) {
 
 void display_set_sleep(bool sleep) {
     esp_lcd_panel_disp_sleep(panel_handle, sleep);
+}
+
+void display_draw_buffer(uint16_t x, uint16_t y, uint16_t width, uint16_t height, const uint16_t *buffer) {
+    if (!display_validate_rect(x, y, width, height) || x + width > LCD_H_RES || y + height > LCD_V_RES) {
+        return;
+    }
+
+    display_send(x, y, x + width, y + height, buffer);
 }
