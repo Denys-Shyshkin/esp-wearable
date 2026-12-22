@@ -10,15 +10,15 @@
 volatile bool battery_is_charging = false;
 
 static void IRAM_ATTR gpio_isr_handler(void *arg) {
-    battery_is_charging = gpio_get_level(PIN_CHARGE) == 1;
+    battery_is_charging = gpio_get_level(PIN_CHARGE) == 0;
 }
 
 void battery_charge_pin_init(void) {
     gpio_config_t io_config = {
         .pin_bit_mask = 1ULL << PIN_CHARGE,
         .mode = GPIO_MODE_INPUT,
-        .pull_up_en = GPIO_PULLUP_DISABLE,
-        .pull_down_en = GPIO_PULLDOWN_ENABLE,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .intr_type = GPIO_INTR_ANYEDGE,
     };
     ESP_ERROR_CHECK(gpio_config(&io_config));
