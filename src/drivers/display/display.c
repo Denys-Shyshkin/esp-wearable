@@ -178,7 +178,7 @@ void display_fill_rect(uint16_t x, uint16_t y, uint16_t width, uint16_t height, 
 }
 
 void display_clear(void) {
-    display_fill_rect(0, 0, 240, 240, 0x0000);
+    display_fill_rect(0, 0, LCD_H_RES, LCD_V_RES, 0x0000);
 }
 
 void display_set_sleep(bool sleep) {

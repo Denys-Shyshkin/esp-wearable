@@ -1,5 +1,4 @@
 #include "app/app_status.h"
-#include "drivers/display/display.h"
 #include "screen_manager.h"
 #include "services/graphics/font_8x8.h"
 #include "services/graphics/graphics.h"
@@ -100,7 +99,7 @@ void weather_screen(enum Screen_Event event, bool func_status[]) {
     static bool displayed_status = false;
 
     if (event == ENTER) {
-        display_clear();
+        gfx_clear();
 
         const char *location_name = "KYIV";
         gfx_draw_text(90, 0, location_name, COLOR_SECONDARY, 2);

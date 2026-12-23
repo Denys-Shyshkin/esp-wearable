@@ -1,5 +1,4 @@
 #include "app/app_status.h"
-#include "drivers/display/display.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "screen_manager.h"
@@ -147,7 +146,7 @@ void time_screen(enum Screen_Event event, imu_sensor *imu, bool func_status[]) {
     time_get(&timeinfo);
 
     if (event == ENTER) {
-        display_clear();
+        gfx_clear();
 
         const char *time_separator = ":";
         gfx_draw_text(103, 95, time_separator, COLOR_PRIMARY, 5);

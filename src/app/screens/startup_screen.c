@@ -1,12 +1,11 @@
 #include "app/app_status.h"
-#include "drivers/display/display.h"
 #include "screen_manager.h"
 #include "services/graphics/graphics.h"
 #include "services/graphics/icons.h"
 
 void startup_screen(enum Screen_Event event, bool func_status[]) {
     if (event == ENTER) {
-        display_clear();
+        gfx_clear();
 
         const char *startup = "STARTING";
         gfx_draw_text(60, 10, startup, COLOR_SECONDARY, 2);

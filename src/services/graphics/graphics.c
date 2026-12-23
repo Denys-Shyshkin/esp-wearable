@@ -49,6 +49,10 @@ void gfx_fill_rect(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint
     display_fill_rect(x, y, width, height, color);
 }
 
+void gfx_clear(void) {
+    gfx_fill_rect(0, 0, LCD_H_RES, LCD_V_RES, COLOR_BACKGROUND);
+}
+
 void gfx_draw_rect(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint16_t color) {
     if (!display_validate_rect(x, y, width, height)) {
         return;

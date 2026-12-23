@@ -1,5 +1,4 @@
 #include "app/app_status.h"
-#include "drivers/display/display.h"
 #include "screen_manager.h"
 #include "services/bpm/bpm.h"
 #include "services/graphics/graphics.h"
@@ -15,7 +14,7 @@ static animation_frame beating_heart[HEART_ANIM_FRAMES_QTY] = {
 
 void heart_screen(enum Screen_Event event, hr_sensor *hr, bool func_status[]) {
     if (event == ENTER) {
-        display_clear();
+        gfx_clear();
 
         const char *screen_name = "HEART RATE";
         gfx_draw_text(40, 0, screen_name, COLOR_SECONDARY, 2);
