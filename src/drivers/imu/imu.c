@@ -197,7 +197,7 @@ static esp_err_t imu_pedometer_enable(imu_sensor *imu) {
     return ESP_OK;
 }
 
-esp_err_t imu_init(i2c_master_bus_handle_t *bus, imu_sensor *imu) {
+static esp_err_t imu_init(i2c_master_bus_handle_t *bus, imu_sensor *imu) {
     i2c_device_config_t dev_cfg = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
         .device_address = I2C_ADDR,
@@ -256,7 +256,7 @@ esp_err_t imu_read_raw(imu_sensor *imu, imu_raw_data *raw) {
     return ESP_ERR_NOT_FINISHED;
 }
 
-esp_err_t imu_pedometer_config(imu_sensor *imu) {
+static esp_err_t imu_pedometer_config(imu_sensor *imu) {
     esp_err_t disable_error = imu_disable(imu);
     if (disable_error != ESP_OK) {
         return disable_error;
@@ -301,7 +301,7 @@ esp_err_t imu_read_steps(imu_sensor *imu, uint32_t *steps) {
     return ESP_OK;
 }
 
-bool pedometer_init(i2c_master_bus_handle_t *bus, imu_sensor *imu) {
+bool imu_sensor_init(i2c_master_bus_handle_t *bus, imu_sensor *imu) {
     esp_err_t imu_init_error = imu_init(bus, imu);
 
     if (imu_init_error != ESP_OK) {

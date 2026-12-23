@@ -63,7 +63,7 @@ static void main_functionality_setup(void) {
 
     const char *mui_init = "IMU init........";
     gfx_draw_text(40, 140, mui_init, COLOR_PRIMARY, 1);
-    func_status[IMU_SENSOR] = pedometer_init(&i2c_bus_0, &imu);
+    func_status[IMU_SENSOR] = imu_sensor_init(&i2c_bus_0, &imu);
     gfx_draw_text(170, 140, init_statuses[func_status[IMU_SENSOR]].text, init_statuses[func_status[IMU_SENSOR]].color, 1);
 
     const char *hr_sensor = "HR sensor.......";

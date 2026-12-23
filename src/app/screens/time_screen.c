@@ -6,6 +6,7 @@
 #include "services/battery_level/battery_level.h"
 #include "services/graphics/graphics.h"
 #include "services/graphics/icons.h"
+#include "services/pedometer/pedometer.h"
 #include "services/time/time.h"
 
 // static const char *TAG = "TIME SCREEN";
@@ -126,7 +127,7 @@ static void draw_steps_count(enum Screen_Event event, imu_sensor *imu) {
     static uint32_t displayed_steps = 0;
 
     uint32_t steps_count = displayed_steps;
-    esp_err_t err = imu_read_steps(imu, &steps_count);
+    esp_err_t err = pedometer_read_steps(imu, &steps_count);
     if (err != ESP_OK) {
         return;
     }
