@@ -26,7 +26,7 @@ void battery_charge_pin_init(void) {
     gpio_install_isr_service(0);
     gpio_isr_handler_add(PIN_CHARGE, gpio_isr_handler, NULL);
 
-    battery_is_charging = gpio_get_level(PIN_CHARGE) == 1;
+    battery_is_charging = gpio_get_level(PIN_CHARGE) == 0;
 }
 
 float battery_read_voltage(void) {
